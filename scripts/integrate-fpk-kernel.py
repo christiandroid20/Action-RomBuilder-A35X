@@ -175,7 +175,7 @@ def main() -> None:
         "fpk": source["fpk"],
         "ksu": source["ksu"],
         "module_count": str(len(order)),
-        "dtbo_image": "retained from the A35X device-tree firmware baseline; individual compiled DTBOs are archived for review",
+        "dtbo_image": "retained from the current A35X device-tree repository; firmware provenance is not yet verified",
     }
     (prebuilt / "fpk-kernel-integration.txt").write_text(
         "".join(f"{key}={value}\n" for key, value in provenance.items()),

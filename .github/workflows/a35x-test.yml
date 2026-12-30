@@ -147,6 +147,13 @@ jobs:
           set -euo pipefail
           git clone --depth=1 https://github.com/christiandroid20/android_device_samsung_a35x_roms.git "$RUNNER_TEMP/a35x-device-tree"
 
+      - name: Fetch vendor tree for compatibility preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth=1 https://github.com/christiandroid20/vendor_samsung_a35x.git "$RUNNER_TEMP/a35x-vendor-tree"
+          bash scripts/preflight-vendor-a35x.sh "$RUNNER_TEMP/a35x-vendor-tree" "$RUNNER_TEMP/a35x-vendor-preflight.txt"
+
       - name: Integrate FPK kernel and vendor_dlkm modules
         shell: bash
         run: |
@@ -235,6 +242,12 @@ jobs:
           cd "$RUNNER_TEMP/los-a35x"
           repo sync -c --no-clone-bundle --no-tags -j"$(nproc)"
 
+      - name: Validate vendor identity and HAL payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/preflight-vendor-a35x.sh "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x" "$RUNNER_TEMP/a35x-vendor-preflight.txt"
+
       - name: Enforce the selected vendor security patch baseline
         shell: bash
         run: |
@@ -282,6 +295,11 @@ jobs:
           Device: Samsung Galaxy A35 5G SM-A356E (a35x)
           Firmware baseline: A356EXXU4BYDC
           Vendor security patch: 2025-04-01
+          Vendor Android release: $(grep '^ro.vendor.build.version.release=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
+          Vendor SDK: $(grep '^ro.vendor.build.version.sdk=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
+          Vendor VNDK: $(grep '^ro.vndk.version=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
+          Vendor fingerprint: $(grep '^ro.vendor.build.fingerprint=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
+          Vendor compatibility: build-only baseline; device boot and interface compatibility unverified
           Android: 15
           ROM: LineageOS 22.2 (lineage-22.2)
           GApps: vanilla (none)

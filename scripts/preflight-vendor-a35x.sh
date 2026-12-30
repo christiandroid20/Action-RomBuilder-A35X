@@ -71,5 +71,11 @@ if [[ "$ANDROID_RELEASE" != "15" || "$ANDROID_SDK" != "35" ]]; then
   echo "WARNING: vendor blobs are not from an Android 15 / API 35 baseline."
   echo "The build may compile, but system/vendor compatibility and device boot are NOT established."
 fi
+if [[ "$FINGERPRINT" != *"A356EXXU4BYDC"* ]]; then
+  echo "WARNING: vendor fingerprint does not match the target firmware A356EXXU4BYDC."
+fi
+if [[ "$SECURITY_PATCH" != "2025-04-01" ]]; then
+  echo "WARNING: vendor security patch differs from the selected BoardConfig baseline 2025-04-01."
+fi
 
 echo "Vendor preflight passed with the compatibility warning status above."

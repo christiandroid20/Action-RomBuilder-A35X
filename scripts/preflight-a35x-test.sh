@@ -28,7 +28,7 @@ grep -q 'lineage_a35x-userdebug' "$TREE_DIR/AndroidProducts.mk" || {
 }
 grep -q '^TARGET_BOARD_PLATFORM := erd8835 || { echo "BLOCKED: source-built kernel Image is missing."; exit 11; }
 [[ -s "$PREBUILT_DIR/dtb.img" ]] || { echo "BLOCKED: source-built DTB is missing."; exit 12; }
-[[ -s "$PREBUILT_DIR/dtbo.img" ]] || { echo "BLOCKED: matching baseline dtbo.img is missing."; exit 13; }
+[[ -s "$PREBUILT_DIR/dtbo.img" ]] || { echo "BLOCKED: the device-tree dtbo.img is missing."; exit 13; }
 [[ -s "$PREBUILT_DIR/kernel.release" ]] || { echo "BLOCKED: kernel.release provenance is missing."; exit 14; }
 [[ -s "$PREBUILT_DIR/modules.load" ]] || { echo "BLOCKED: modules.load is missing."; exit 15; }
 [[ -s "$PREBUILT_DIR/fpk-kernel-modules.mk" ]] || { echo "BLOCKED: vendor_dlkm module makefile is missing."; exit 16; }
@@ -75,7 +75,7 @@ if [[ "$PATCH_LINE" != "VENDOR_SECURITY_PATCH := 2025-04-01" && "$PATCH_LINE" !=
 fi
 
 echo "PASS: source-built ARM64 kernel and DTB are present."
-echo "PASS: matching device-tree DTBO image is preserved."
+echo "PASS: existing device-tree DTBO image is preserved; its firmware provenance still needs review."
 echo "PASS: $MODULE_COUNT kernel modules are registered for vendor_dlkm."
 echo "PASS: kernel release $KERNEL_RELEASE, Android 15, FPK enabled, KernelSU disabled."
 echo "PASS: vendor security patch value is known and may be normalized in the temporary build workspace."

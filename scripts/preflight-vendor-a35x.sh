@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-VENDOR_DIR="\${1:?Usage: preflight-vendor-a35x.sh VENDOR_DIR [REPORT_FILE]}"
-REPORT="\${2:-}"
+VENDOR_DIR="${1:?Usage: preflight-vendor-a35x.sh VENDOR_DIR [REPORT_FILE]}"
+REPORT="${2:-}"
 BUILD_PROP="$VENDOR_DIR/proprietary/vendor/build.prop"
 
 if [[ -n "$REPORT" ]]; then
@@ -18,7 +18,7 @@ echo "Vendor tree: $VENDOR_DIR"
 
 prop() {
   local key="$1"
-  sed -n "s/^\${key}=//p" "$BUILD_PROP" | head -n 1
+  sed -n "s/^${key}=//p" "$BUILD_PROP" | head -n 1
 }
 
 MODEL="$(prop ro.product.vendor.model)"
@@ -30,11 +30,11 @@ FINGERPRINT="$(prop ro.vendor.build.fingerprint)"
 SECURITY_PATCH="$(prop ro.vendor.build.security_patch)"
 
 [[ "$MODEL" == "SM-A356E" ]] || {
-  echo "BLOCKED: vendor model mismatch: expected SM-A356E, found \${MODEL:-<missing>}."
+  echo "BLOCKED: vendor model mismatch: expected SM-A356E, found ${MODEL:-<missing>}."
   exit 33
 }
 [[ "$DEVICE" == "a35x" ]] || {
-  echo "BLOCKED: vendor device mismatch: expected a35x, found \${DEVICE:-<missing>}."
+  echo "BLOCKED: vendor device mismatch: expected a35x, found ${DEVICE:-<missing>}."
   exit 34
 }
 
@@ -45,7 +45,7 @@ required_files=(
   "proprietary/vendor/lib64/vendor.samsung.hardware.camera.provider-V1-ndk.so"
   "proprietary/vendor/lib64/libsamsungcamerahal.so"
 )
-for relative in "\${required_files[@]}"; do
+for relative in "${required_files[@]}"; do
   [[ -s "$VENDOR_DIR/$relative" ]] || {
     echo "BLOCKED: required vendor component is missing: $relative"
     exit 35
@@ -60,11 +60,11 @@ TEE_COUNT="$(find "$VENDOR_DIR/proprietary/vendor/tee" -type f 2>/dev/null | wc 
 }
 
 echo "PASS: vendor tree identifies the correct SM-A356E / a35x device."
-echo "Vendor Android release: \${ANDROID_RELEASE:-unknown}"
-echo "Vendor SDK: \${ANDROID_SDK:-unknown}"
-echo "Vendor VNDK: \${VNDK:-unknown}"
-echo "Vendor fingerprint: \${FINGERPRINT:-unknown}"
-echo "Vendor security patch: \${SECURITY_PATCH:-unknown}"
+echo "Vendor Android release: ${ANDROID_RELEASE:-unknown}"
+echo "Vendor SDK: ${ANDROID_SDK:-unknown}"
+echo "Vendor VNDK: ${VNDK:-unknown}"
+echo "Vendor fingerprint: ${FINGERPRINT:-unknown}"
+echo "Vendor security patch: ${SECURITY_PATCH:-unknown}"
 echo "TEE payload files: $TEE_COUNT"
 
 if [[ "$ANDROID_RELEASE" != "15" || "$ANDROID_SDK" != "35" ]]; then

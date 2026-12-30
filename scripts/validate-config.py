@@ -52,7 +52,7 @@ def main() -> None:
             fail("An enabled source-kernel variant requires repository, pinned revision, defconfig and workflow metadata.")
         if not re.fullmatch(r"[0-9a-fA-F]{40}", str(source.get("revision", ""))):
             fail("The source-kernel revision must be an immutable 40-character commit SHA.")
-        if source.get("variant") != "fpk-stock":
+        if source.get("variant") != "fpk":
             fail("The currently validated source-kernel profile must be fpk-stock.")
     if mode == "both" and not source_variant_enabled:
         print("NOTICE: stock-kernel variant is selected for this run; source-kernel variant remains gated.")

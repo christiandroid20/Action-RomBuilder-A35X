@@ -306,7 +306,7 @@ jobs:
           Filesystem: EXT4
           Kernel: FPK v1 Stock, source-built, KernelSU disabled
           Kernel repository: christiandroid20/kernel-FPK-Galaxy-a356e-a35x-
-          Kernel commit: 1bd2a48dc18db348a25065022a6309fb29b33f4f
+          Kernel commit: f2bbf9b292b6220f50bf46d8eee1d903fa8f3e36
           Kernel workflow run: $KERNEL_RUN_ID
           Kernel artifact: $KERNEL_ARTIFACT
           Kernel release: $(cat "$RUNNER_TEMP/fpk-kernel/kernel.release")

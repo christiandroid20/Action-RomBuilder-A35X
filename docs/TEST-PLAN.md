@@ -24,11 +24,11 @@ The token needs:
 
 Do not place the token in workflow inputs, source files, or logs.
 
-The local self-hosted runner must be online and have Linux, Git, Python 3, `modinfo` (kmod), ccache, repo prerequisites, at least 8 CPU threads, at least 24 GB available RAM and at least 250 GB free disk space.
+The same local Linux machine must be registered as a self-hosted runner in BOTH repositories (`Action-RomBuilder-A35X` and the kernel repository), with the custom label `a35x-build`. Both runner agents must be online. The machine needs Git, Python 3, `modinfo` (kmod), ccache, repo prerequisites, sudo for the kernel host-dependency step, at least 8 CPU threads, at least 24 GB available RAM and at least 250 GB free disk space.
 
 ## Automated build sequence
 
-1. The ROM Builder dispatches the pinned FPK kernel workflow at `integration/rom-builder-artifacts`.
+1. The ROM Builder dispatches the pinned FPK kernel workflow at `integration/rom-builder-artifacts`; the kernel compile job runs on the same local machine through its kernel-repository self-hosted runner.
 2. It waits for the Android 15 / FPK v1 Stock build and downloads the matching artifact.
 3. It validates SHA-256 checksums, kernel identity, ARM64 Image, DTB, module inventory and individual DTBO outputs.
 4. It injects `Image` and the matching DTB into the device-tree build workspace.

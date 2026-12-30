@@ -93,7 +93,7 @@ Each module has its own dependency list, compatibility status, install manifest 
 
 ### Filesystem
 
-EXT4 is the initial baseline. EROFS must remain unavailable until the device tree, dynamic partition sizing, AVB, target-files packaging, OTA metadata and recovery flashing path are validated. Never toggle only a workflow variable and assume the image is compatible.
+EXT4 is the only enabled first-run baseline. EROFS must remain unavailable until the device tree, dynamic partition sizing, AVB, target-files packaging, OTA metadata and recovery flashing path are validated. Never toggle only a workflow variable and assume the image is compatible.
 
 ## Validation gates
 

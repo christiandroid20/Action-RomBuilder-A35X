@@ -130,6 +130,7 @@ jobs:
           command -v modinfo
           command -v ccache
           command -v java
+          java -version 2>&1 | grep -q '17\.'
           git lfs version
           if [[ "$(nproc)" -lt 8 ]]; then
             echo "::error::The local build runner needs at least 8 CPU threads."
@@ -206,6 +207,7 @@ jobs:
           command -v modinfo
           command -v ccache
           command -v java
+          java -version 2>&1 | grep -q '17\.'
           git lfs version
           if [[ "$(nproc)" -lt 8 ]]; then
             echo "::error::The local build runner needs at least 8 CPU threads."
@@ -221,6 +223,15 @@ jobs:
             echo "::error::At least 24 GB available RAM is required for this first build profile."
             exit 1
           fi
+
+      - name: Select Java 17 for Android build
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java ]] || { echo "::error::OpenJDK 17 is missing."; exit 1; }
+          echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV"
+          echo "/usr/lib/jvm/java-17-openjdk-amd64/bin" >> "$GITHUB_PATH"
+          /usr/lib/jvm/java-17-openjdk-amd64/bin/java -version
 
       - name: Install repo tool
         shell: bash

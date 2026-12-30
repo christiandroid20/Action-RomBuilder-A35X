@@ -12,7 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -198,7 +198,7 @@ def main() -> None:
             if item.get("head_branch") != ref or item.get("head_sha") != expected_sha:
                 continue
             created = datetime.fromisoformat(item["created_at"].replace("Z", "+00:00"))
-            if created >= started:
+            if created >= started - timedelta(minutes=2):
                 candidates.append(item)
         if candidates:
             run = sorted(candidates, key=lambda item: item["created_at"], reverse=True)[0]

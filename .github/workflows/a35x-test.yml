@@ -129,6 +129,8 @@ jobs:
           python3 -c 'import sys; assert sys.version_info >= (3, 10), "Python 3.10+ required"'
           command -v modinfo
           command -v ccache
+          command -v java
+          git lfs version
           if [[ "$(nproc)" -lt 8 ]]; then
             echo "::error::The local build runner needs at least 8 CPU threads."
             exit 1
@@ -203,6 +205,8 @@ jobs:
           df -h "$RUNNER_TEMP"
           command -v modinfo
           command -v ccache
+          command -v java
+          git lfs version
           if [[ "$(nproc)" -lt 8 ]]; then
             echo "::error::The local build runner needs at least 8 CPU threads."
             exit 1
@@ -226,6 +230,7 @@ jobs:
           curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
           chmod +x "$HOME/bin/repo"
           echo "$HOME/bin" >> "$GITHUB_PATH"
+          git lfs install --skip-smudge
 
       - name: Initialize LineageOS 22.2
         shell: bash

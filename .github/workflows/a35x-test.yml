@@ -289,13 +289,15 @@ jobs:
           OUT="$RUNNER_TEMP/los-a35x/out/target/product/a35x"
           [[ -d "$OUT" ]] || { echo "::error::Android build output directory is missing."; exit 1; }
           compgen -G "$OUT/*.zip" >/dev/null || { echo "::error::No flashable ROM ZIP was produced."; exit 1; }
+          DEVICE_TREE_REVISION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["device_tree"]["revision"])' "$GITHUB_WORKSPACE/config/rom-builder.defaults.json")"
+          VENDOR_TREE_REVISION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["vendor_tree"]["revision"])' "$GITHUB_WORKSPACE/config/rom-builder.defaults.json")"
           cd "$OUT"
           find . -maxdepth 1 -type f \( -name '*.zip' -o -name '*.img' \) -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
           cat > BUILD-MANIFEST.txt <<EOF
           Device: Samsung Galaxy A35 5G SM-A356E (a35x)
           Firmware baseline: A356EXXU4BYDC
-          Device-tree revision: $(python3 -c 'import json; print(json.load(open("config/rom-builder.defaults.json"))["device_tree"]["revision"])')
-          Vendor tree revision: $(python3 -c 'import json; print(json.load(open("config/rom-builder.defaults.json"))["vendor_tree"]["revision"])')
+          Device-tree revision: $DEVICE_TREE_REVISION
+          Vendor tree revision: $VENDOR_TREE_REVISION
           Pinned repo manifest: pinned-manifest.xml
           Device-tree VENDOR_SECURITY_PATCH declaration: 2025-04-01
           Vendor Android release: $(grep '^ro.vendor.build.version.release=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)

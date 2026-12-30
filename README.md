@@ -2,7 +2,7 @@
 
 This repository orchestrates the first source-built A35X ROM profile. The Builder consumes the device tree and vendor tree repositories; it does not contain a prebuilt ROM.
 
-## First enabled profile
+## First compile profile (bring-up)
 
 | Setting | Value |
 |---|---|
@@ -14,7 +14,7 @@ This repository orchestrates the first source-built A35X ROM profile. The Builde
 | GApps | Vanilla |
 | Recovery | Not built in this first profile |
 
-Android 16/17, other ROM families, GApps, EROFS and recovery builds remain gated until their exact source manifests and device/vendor integration are validated.
+Android 16/17, other ROM families, GApps, EROFS and recovery builds remain gated until their exact source manifests and device/vendor integration are validated. The current vendor tree identifies Android 13 / SDK 33 (fingerprint `A356EXXS7CZA4`), not the target Android 15 firmware `A356EXXU4BYDC`; this first pipeline is a compile bring-up, not a boot-ready ROM.
 
 ## Repository roles
 

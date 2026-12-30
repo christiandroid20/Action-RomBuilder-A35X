@@ -10,31 +10,42 @@
   "android": {
     "version": "15",
     "source_branch": "lineage-22.2",
-    "supported_versions": ["15", "16"],
-    "experimental_versions": ["17"]
+    "supported_versions": [
+      "15"
+    ],
+    "experimental_versions": [
+      "16",
+      "17"
+    ]
   },
   "gapps": {
-    "mode": "gapps",
-    "provider": "MindTheGapps",
-    "install_method": "supported_package",
+    "mode": "none",
+    "provider": "none",
+    "install_method": "none",
     "required": false
   },
   "kernel": {
-    "mode": "both",
+    "mode": "source",
     "stock": {
       "source": "selected_firmware",
       "require_matching_vendor_modules": true
     },
     "source": {
-      "repository": "",
-      "revision": "",
-      "defconfig": "",
-      "enabled": false
+      "repository": "https://github.com/christiandroid20/kernel-FPK-Galaxy-a356e-a35x-",
+      "revision": "1bd2a48dc18db348a25065022a6309fb29b33f4f",
+      "defconfig": "s5e8835-a35xjvxx_defconfig",
+      "enabled": true,
+      "workflow_ref": "integration/rom-builder-artifacts",
+      "workflow_file": ".github/workflows/kernel-build.yml",
+      "variant": "fpk-stock",
+      "android_version": "15"
     }
   },
   "filesystem": {
     "mode": "ext4",
-    "allowed": ["ext4", "erofs"],
+    "allowed": [
+      "ext4"
+    ],
     "erofs_verified": false,
     "require_device_tree_support": true
   },

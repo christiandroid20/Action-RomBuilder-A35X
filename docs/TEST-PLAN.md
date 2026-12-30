@@ -1,15 +1,16 @@
 # A35X first ROM build test
 
-## Supported first-run profile
+## First compile profile (bring-up; not yet boot-validated)
 
 - Device: Samsung Galaxy A35 5G, SM-A356E (a35x).
 - Firmware baseline: A356EXXU4BYDC.
-- Vendor security patch: 2025-04-01 in the temporary build workspace.
+- Device-tree vendor security patch: 2025-04-01 in the temporary build workspace.
 - Android: 15 / LineageOS 22.2 (`lineage-22.2`).
 - Build: vanilla (no GApps), EXT4.
 - Kernel: FPK v1 Stock, source-built from the Samsung Android 15 kernel source; KernelSU disabled.
 - Recovery: not built by this first profile.
 - Biometrics: preserve the Samsung vendor HAL, TEE and KeyMint chain.
+- Current vendor repository reports Android 13 / SDK 33 and fingerprint `A356EXXS7CZA4`, not the target firmware `A356EXXU4BYDC`. The preflight reports this mismatch but allows a compile-only bring-up; system/vendor compatibility and boot are unverified.
 
 ## One-time GitHub setup
 

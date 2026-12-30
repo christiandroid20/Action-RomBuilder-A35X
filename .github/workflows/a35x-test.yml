@@ -141,17 +141,16 @@ jobs:
             exit 1
           fi
 
-      - name: Fetch the A35X device tree
+      - name: Check out pinned A35X device and vendor trees
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth=1 https://github.com/christiandroid20/android_device_samsung_a35x_roms.git "$RUNNER_TEMP/a35x-device-tree"
+          python3 scripts/checkout-pinned-repos.py "$RUNNER_TEMP/a35x-device-tree" "$RUNNER_TEMP/a35x-vendor-tree"
 
-      - name: Fetch vendor tree for compatibility preflight
+      - name: Run vendor compatibility preflight
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth=1 https://github.com/christiandroid20/vendor_samsung_a35x.git "$RUNNER_TEMP/a35x-vendor-tree"
           bash scripts/preflight-vendor-a35x.sh "$RUNNER_TEMP/a35x-vendor-tree" "$RUNNER_TEMP/a35x-vendor-preflight.txt"
 
       - name: Integrate FPK kernel and vendor_dlkm modules
@@ -233,14 +232,7 @@ jobs:
           cd "$RUNNER_TEMP/los-a35x"
           repo init -u https://github.com/LineageOS/android.git -b lineage-22.2 --git-lfs --depth=1
           mkdir -p .repo/local_manifests
-          cat > .repo/local_manifests/roomservice.xml <<'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <manifest>
-            <remote name="github" fetch="https://github.com/" />
-            <project name="christiandroid20/android_device_samsung_a35x_roms" path="device/samsung/a35x" remote="github" revision="main" />
-            <project name="christiandroid20/vendor_samsung_a35x" path="vendor/samsung/a35x" remote="github" revision="main" />
-          </manifest>
-          EOF
+          python3 "$GITHUB_WORKSPACE/scripts/generate-local-manifest.py" .repo/local_manifests/roomservice.xml
 
       - name: Sync Android source and A35X trees
         shell: bash
@@ -248,6 +240,7 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/los-a35x"
           repo sync -c --no-clone-bundle --no-tags -j"$(nproc)"
+          repo manifest -r -o "$RUNNER_TEMP/los-a35x/pinned-manifest.xml"
 
       - name: Validate vendor identity and HAL payload
         shell: bash
@@ -301,6 +294,9 @@ jobs:
           cat > BUILD-MANIFEST.txt <<EOF
           Device: Samsung Galaxy A35 5G SM-A356E (a35x)
           Firmware baseline: A356EXXU4BYDC
+          Device-tree revision: $(python3 -c 'import json; print(json.load(open("config/rom-builder.defaults.json"))["device_tree"]["revision"])')
+          Vendor tree revision: $(python3 -c 'import json; print(json.load(open("config/rom-builder.defaults.json"))["vendor_tree"]["revision"])')
+          Pinned repo manifest: pinned-manifest.xml
           Device-tree VENDOR_SECURITY_PATCH declaration: 2025-04-01
           Vendor Android release: $(grep '^ro.vendor.build.version.release=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
           Vendor SDK: $(grep '^ro.vendor.build.version.sdk=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)

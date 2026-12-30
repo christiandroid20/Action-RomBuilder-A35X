@@ -171,7 +171,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: a35x-preflight-report
-          path: ${{ runner.temp }}/a35x-preflight-report.txt
+          path: |
+            ${{ runner.temp }}/a35x-preflight-report.txt
+            ${{ runner.temp }}/a35x-vendor-preflight.txt
           if-no-files-found: ignore
           retention-days: 14
 
@@ -206,6 +208,11 @@ jobs:
           AVAILABLE_GB="$(df -BG "$RUNNER_TEMP" | awk 'NR==2 {gsub(/G/,"",$4); print $4}')"
           if [[ "$AVAILABLE_GB" -lt 250 ]]; then
             echo "::error::At least 250 GB free disk space is required."
+            exit 1
+          fi
+          AVAILABLE_RAM_GB="$(awk '/MemAvailable:/ {printf "%d", $2/1024/1024}' /proc/meminfo)"
+          if [[ "$AVAILABLE_RAM_GB" -lt 24 ]]; then
+            echo "::error::At least 24 GB available RAM is required for this first build profile."
             exit 1
           fi
 
@@ -294,7 +301,7 @@ jobs:
           cat > BUILD-MANIFEST.txt <<EOF
           Device: Samsung Galaxy A35 5G SM-A356E (a35x)
           Firmware baseline: A356EXXU4BYDC
-          Vendor security patch: 2025-04-01
+          Device-tree VENDOR_SECURITY_PATCH declaration: 2025-04-01
           Vendor Android release: $(grep '^ro.vendor.build.version.release=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
           Vendor SDK: $(grep '^ro.vendor.build.version.sdk=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
           Vendor VNDK: $(grep '^ro.vndk.version=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)

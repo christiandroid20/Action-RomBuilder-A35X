@@ -23,6 +23,15 @@ def main() -> None:
     if cfg.get("device", {}).get("codename") != "a35x":
         fail("This configuration is reserved for device a35x.")
 
+    for tree_name in ("device_tree", "vendor_tree"):
+        tree = cfg.get(tree_name, {})
+        repository = str(tree.get("repository", ""))
+        revision = str(tree.get("revision", ""))
+        if not re.fullmatch(r"https://github\.com/[^/]+/[^/]+", repository):
+            fail(f"{tree_name}.repository must be a GitHub owner/repository URL.")
+        if not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+            fail(f"{tree_name}.revision must be a pinned 40-character commit SHA.")
+
     android = cfg.get("android", {})
     version = str(android.get("version", ""))
     if version not in android.get("supported_versions", []):

@@ -124,6 +124,9 @@ jobs:
           df -h "$RUNNER_TEMP"
           command -v git
           command -v python3
+          python3 -c 'import sys; assert sys.version_info >= (3, 10), "Python 3.10+ required"'
+          command -v python3
+          python3 -c 'import sys; assert sys.version_info >= (3, 10), "Python 3.10+ required"'
           command -v modinfo
           command -v ccache
           if [[ "$(nproc)" -lt 8 ]]; then
@@ -304,6 +307,7 @@ jobs:
           Vendor SDK: $(grep '^ro.vendor.build.version.sdk=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
           Vendor VNDK: $(grep '^ro.vndk.version=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
           Vendor fingerprint: $(grep '^ro.vendor.build.fingerprint=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
+          Vendor security patch property: $(grep '^ro.vendor.build.security_patch=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
           Vendor compatibility: legacy Android 13 vendor baseline; system/vendor interface and device boot unverified
           Android: 15
           ROM: LineageOS 22.2 (lineage-22.2)

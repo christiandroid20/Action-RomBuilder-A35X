@@ -295,7 +295,6 @@ jobs:
           DEVICE_TREE_REVISION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["device_tree"]["revision"])' "$GITHUB_WORKSPACE/config/rom-builder.defaults.json")"
           VENDOR_TREE_REVISION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["vendor_tree"]["revision"])' "$GITHUB_WORKSPACE/config/rom-builder.defaults.json")"
           cd "$OUT"
-          find . -maxdepth 1 -type f \( -name '*.zip' -o -name '*.img' \) -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
           cat > BUILD-MANIFEST.txt <<EOF
           Device: Samsung Galaxy A35 5G SM-A356E (a35x)
           Firmware baseline: A356EXXU4BYDC
@@ -324,6 +323,7 @@ jobs:
           Recovery: not built by this first profile
           Build status: compiled; device boot and hardware validation still required
           EOF
+          find . -maxdepth 1 -type f \( -name '*.zip' -o -name '*.img' -o -name 'BUILD-MANIFEST.txt' \) -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
 
       - name: Upload ROM and diagnostics
         if: always()

@@ -32,7 +32,7 @@
     },
     "source": {
       "repository": "https://github.com/christiandroid20/kernel-FPK-Galaxy-a356e-a35x-",
-      "revision": "e5bfa0c1945849ed3cdb9461c376dbff718fe5a6",
+      "revision": "e25f1b340035a4d45b2823561dd5a5dfa3c3a2a0",
       "defconfig": "s5e8835-a35xjvxx_defconfig",
       "enabled": true,
       "workflow_ref": "integration/rom-builder-artifacts",

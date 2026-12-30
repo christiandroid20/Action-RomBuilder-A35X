@@ -76,5 +76,13 @@
     "allow_unverified_firmware_binary": false,
     "allow_unsupported_filesystem": false,
     "allow_unverified_kernel": false
+  },
+  "device_tree": {
+    "repository": "https://github.com/christiandroid20/android_device_samsung_a35x_roms",
+    "revision": "454c1cbb8767016ef2d103bba29f048bd182a9df"
+  },
+  "vendor_tree": {
+    "repository": "https://github.com/christiandroid20/vendor_samsung_a35x",
+    "revision": "b2ad7d7466f3ec5ded2a62ef19a59f6d238e7fbb"
   }
 }

@@ -167,7 +167,7 @@ def main() -> None:
     variant = source_cfg.get("variant", "")
     android_version = os.environ.get("ANDROID_VERSION", str(config.get("android", {}).get("version", "15")))
 
-    if android_version != "15" or variant != "fpk-stock":
+    if android_version != "15" or variant != "fpk":
         fail("El perfil actualmente validado admite únicamente Android 15 + FPK v1 Stock.")
     if len(expected_sha) != 40 or any(c not in "0123456789abcdef" for c in expected_sha.lower()):
         fail("La revisión del kernel debe ser un SHA-1 de commit de 40 caracteres.")

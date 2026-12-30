@@ -1,6 +1,6 @@
 # Action ROM Builder — Galaxy A35 5G (SM-A356E)
 
-This repository orchestrates the first source-built A35X ROM profile. The Builder consumes the device tree and vendor tree repositories; it does not contain a prebuilt ROM.
+This repository orchestrates the first source-built A35X ROM profile. The Builder consumes the device tree and vendor tree repositories; it does not contain a prebuilt ROM. Both trees are pinned to exact commit SHAs, and each build saves the resolved Android `repo manifest -r` for reproducibility.
 
 ## First compile profile (bring-up)
 

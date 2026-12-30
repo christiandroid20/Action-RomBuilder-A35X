@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the A35X ROM Builder configuration before expensive build steps."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -38,8 +39,12 @@ def main() -> None:
     source = kernel.get("source", {})
     source_variant_enabled = bool(source.get("enabled", False))
     if mode == "source" or (mode == "both" and source_variant_enabled):
-        if not all(source.get(k) for k in ("repository", "revision", "defconfig")):
-            fail("An enabled source-kernel variant requires repository, immutable revision and defconfig.")
+        if not all(source.get(k) for k in ("repository", "revision", "defconfig", "workflow_ref", "workflow_file", "variant")):
+            fail("An enabled source-kernel variant requires repository, pinned revision, defconfig and workflow metadata.")
+        if not re.fullmatch(r"[0-9a-fA-F]{40}", str(source.get("revision", ""))):
+            fail("The source-kernel revision must be an immutable 40-character commit SHA.")
+        if source.get("variant") != "fpk-stock":
+            fail("The currently validated source-kernel profile must be fpk-stock.")
     if mode == "both" and not source_variant_enabled:
         print("NOTICE: stock-kernel variant is selected for this run; source-kernel variant remains gated.")
 

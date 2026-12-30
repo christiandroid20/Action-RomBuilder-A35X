@@ -27,7 +27,7 @@ Android 16/17, other ROM families, GApps, EROFS and recovery builds remain gated
 
 1. Add a fine-grained GitHub Actions secret named `KERNEL_REPO_TOKEN` to this repository.
 2. Grant that token Actions read/write and Contents read access to the kernel repository.
-3. Register the local Linux machine as a GitHub self-hosted runner for this repository.
+3. Register the same local Linux machine as a GitHub self-hosted runner in BOTH this repository and the kernel repository, using the custom label `a35x-build`.
 4. Ensure the runner has Git, Python 3, repo prerequisites, ccache, kmod/`modinfo`, at least 8 CPU threads, 24 GB available RAM and 250 GB free disk space.
 
 Never store the token in workflow inputs or source files.

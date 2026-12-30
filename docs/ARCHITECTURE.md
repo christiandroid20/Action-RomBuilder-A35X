@@ -38,10 +38,10 @@
 
 ## Local build runner topology
 
-- GitHub-hosted jobs perform only workflow dispatch, artifact transfer and lightweight configuration validation.
+- GitHub coordinates the workflows and stores artifacts; every workflow job, including validation, dispatch, kernel compilation and Android compilation, runs on the local Linux machine.
 - The kernel compilation job and Android ROM compilation job run on the same physical Linux machine.
 - Register that machine separately as a self-hosted runner in both repositories, using the custom label `a35x-build`.
-- The ROM workflow waits for the kernel workflow to finish, verifies the artifact, then starts the Android build. The two heavy compilations do not overlap.
+- The ROM workflow waits for the kernel workflow to finish, verifies the artifact, then starts the Android build. The two heavy compilations do not overlap; no GitHub-hosted build runner is used.
 - Keep the runner work directories and ccache on the SSD; the workflow checks CPU, available RAM and free disk before syncing Android.
 
 ## Non-negotiable compatibility rules

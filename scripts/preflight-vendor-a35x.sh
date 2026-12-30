@@ -18,7 +18,7 @@ echo "Vendor tree: $VENDOR_DIR"
 
 prop() {
   local key="$1"
-  sed -n "s/^${key}=//p" "$BUILD_PROP" | head -n 1
+  awk -F= -v key="$key" '$1 == key {sub(/^[^=]*=/, ""); print; exit}' "$BUILD_PROP"
 }
 
 MODEL="$(prop ro.product.vendor.model)"

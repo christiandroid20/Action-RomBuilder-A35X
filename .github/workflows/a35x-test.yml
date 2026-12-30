@@ -63,8 +63,8 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     outputs:
-      run_id: \${{ steps.dispatch.outputs.run_id }}
-      artifact_name: \${{ steps.dispatch.outputs.artifact_name }}
+      run_id: ${{ steps.dispatch.outputs.run_id }}
+      artifact_name: ${{ steps.dispatch.outputs.artifact_name }}
     steps:
       - name: Checkout ROM Builder
         uses: actions/checkout@v4
@@ -72,10 +72,10 @@ jobs:
       - name: Validate selected profile
         shell: bash
         env:
-          ANDROID_VERSION: \${{ inputs.android_version }}
-          GAPPS: \${{ inputs.gapps }}
-          FILESYSTEM: \${{ inputs.filesystem }}
-          KERNEL: \${{ inputs.kernel }}
+          ANDROID_VERSION: ${{ inputs.android_version }}
+          GAPPS: ${{ inputs.gapps }}
+          FILESYSTEM: ${{ inputs.filesystem }}
+          KERNEL: ${{ inputs.kernel }}
         run: |
           set -euo pipefail
           python3 scripts/validate-config.py
@@ -88,15 +88,15 @@ jobs:
         id: dispatch
         shell: bash
         env:
-          KERNEL_REPO_TOKEN: \${{ secrets.KERNEL_REPO_TOKEN }}
-          ANDROID_VERSION: \${{ inputs.android_version }}
+          KERNEL_REPO_TOKEN: ${{ secrets.KERNEL_REPO_TOKEN }}
+          ANDROID_VERSION: ${{ inputs.android_version }}
         run: python3 scripts/dispatch-kernel.py
 
       - name: Re-publish kernel payload for the ROM jobs
         uses: actions/upload-artifact@v4
         with:
           name: fpk-kernel-payload
-          path: \${{ runner.temp }}/fpk-kernel/**
+          path: ${{ runner.temp }}/fpk-kernel/**
           if-no-files-found: error
           retention-days: 7
 
@@ -113,7 +113,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: fpk-kernel-payload
-          path: \${{ runner.temp }}/fpk-kernel
+          path: ${{ runner.temp }}/fpk-kernel
 
       - name: Check local runner prerequisites
         shell: bash
@@ -171,7 +171,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: a35x-preflight-report
-          path: \${{ runner.temp }}/a35x-preflight-report.txt
+          path: ${{ runner.temp }}/a35x-preflight-report.txt
           if-no-files-found: ignore
           retention-days: 14
 
@@ -188,7 +188,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: fpk-kernel-payload
-          path: \${{ runner.temp }}/fpk-kernel
+          path: ${{ runner.temp }}/fpk-kernel
 
       - name: Check local build capacity
         shell: bash
@@ -282,8 +282,8 @@ jobs:
         if: success()
         shell: bash
         env:
-          KERNEL_RUN_ID: \${{ needs.kernel.outputs.run_id }}
-          KERNEL_ARTIFACT: \${{ needs.kernel.outputs.artifact_name }}
+          KERNEL_RUN_ID: ${{ needs.kernel.outputs.run_id }}
+          KERNEL_ARTIFACT: ${{ needs.kernel.outputs.artifact_name }}
         run: |
           set -euo pipefail
           OUT="$RUNNER_TEMP/los-a35x/out/target/product/a35x"
@@ -322,11 +322,11 @@ jobs:
         with:
           name: a35x-lineage-22.2-android15-fpk-stock
           path: |
-            \${{ runner.temp }}/los-a35x/out/target/product/a35x/*.zip
-            \${{ runner.temp }}/los-a35x/out/target/product/a35x/*.img
-            \${{ runner.temp }}/los-a35x/out/target/product/a35x/SHA256SUMS.txt
-            \${{ runner.temp }}/los-a35x/out/target/product/a35x/BUILD-MANIFEST.txt
-            \${{ runner.temp }}/los-a35x/out/target/product/a35x/*.log
-            \${{ runner.temp }}/a35x-build-preflight.txt
+            ${{ runner.temp }}/los-a35x/out/target/product/a35x/*.zip
+            ${{ runner.temp }}/los-a35x/out/target/product/a35x/*.img
+            ${{ runner.temp }}/los-a35x/out/target/product/a35x/SHA256SUMS.txt
+            ${{ runner.temp }}/los-a35x/out/target/product/a35x/BUILD-MANIFEST.txt
+            ${{ runner.temp }}/los-a35x/out/target/product/a35x/*.log
+            ${{ runner.temp }}/a35x-build-preflight.txt
           if-no-files-found: warn
           retention-days: 14

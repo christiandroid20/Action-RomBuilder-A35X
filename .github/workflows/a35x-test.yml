@@ -1,90 +1,159 @@
-name: A35X Test — Android 15 (safe baseline)
+name: A35X ROM Builder — LineageOS 22.2 / Android 15
 
 on:
-  push:
-    branches:
-      - feature/galaxy-aosp-experience-foundation
-    paths:
-      - ".github/workflows/a35x-test.yml"
-      - "scripts/preflight-a35x-test.sh"
-      - "scripts/validate-config.py"
-      - "config/**"
-      - "docs/TEST-PLAN.md"
   workflow_dispatch:
     inputs:
       android_version:
-        description: "Android source version (first validated test)"
+        description: Android source version
         required: true
         type: choice
-        options:
-          - "15"
+        options: ["15"]
         default: "15"
       gapps:
-        description: "Google apps"
+        description: Google apps
         required: true
         type: choice
-        options:
-          - "vanilla"
+        options: ["vanilla"]
         default: "vanilla"
       filesystem:
-        description: "Filesystem"
+        description: Filesystem
         required: true
         type: choice
-        options:
-          - "ext4"
+        options: ["ext4"]
         default: "ext4"
       kernel:
-        description: "Kernel variant"
+        description: Kernel profile
         required: true
         type: choice
-        options:
-          - "stock"
-        default: "stock"
+        options: ["fpk-stock"]
+        default: "fpk-stock"
+
+  workflow_call:
+    inputs:
+      android_version:
+        type: string
+        required: false
+        default: "15"
+      gapps:
+        type: string
+        required: false
+        default: "vanilla"
+      filesystem:
+        type: string
+        required: false
+        default: "ext4"
+      kernel:
+        type: string
+        required: false
+        default: "fpk-stock"
+    secrets:
+      KERNEL_REPO_TOKEN:
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: a35x-rom-test
+  group: a35x-rom-build
   cancel-in-progress: false
 
 jobs:
-  preflight:
-    name: Validate A35X inputs before syncing Android source
-    runs-on: self-hosted
+  kernel:
+    name: Build FPK kernel and collect its artifact
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    outputs:
+      run_id: \${{ steps.dispatch.outputs.run_id }}
+      artifact_name: \${{ steps.dispatch.outputs.artifact_name }}
     steps:
-      - name: Checkout builder
+      - name: Checkout ROM Builder
         uses: actions/checkout@v4
 
-      - name: Check runner capacity
+      - name: Validate selected profile
+        shell: bash
+        env:
+          ANDROID_VERSION: \${{ inputs.android_version }}
+          GAPPS: \${{ inputs.gapps }}
+          FILESYSTEM: \${{ inputs.filesystem }}
+          KERNEL: \${{ inputs.kernel }}
+        run: |
+          set -euo pipefail
+          python3 scripts/validate-config.py
+          [[ "$ANDROID_VERSION" == "15" ]] || { echo "::error::Only Android 15 is enabled in this validated profile."; exit 2; }
+          [[ "$GAPPS" == "vanilla" ]] || { echo "::error::GApps integration is not enabled."; exit 2; }
+          [[ "$FILESYSTEM" == "ext4" ]] || { echo "::error::Only EXT4 is enabled."; exit 2; }
+          [[ "$KERNEL" == "fpk-stock" ]] || { echo "::error::Only FPK v1 Stock is enabled."; exit 2; }
+
+      - name: Dispatch kernel workflow and download verified artifact
+        id: dispatch
+        shell: bash
+        env:
+          KERNEL_REPO_TOKEN: \${{ secrets.KERNEL_REPO_TOKEN }}
+          ANDROID_VERSION: \${{ inputs.android_version }}
+        run: python3 scripts/dispatch-kernel.py
+
+      - name: Re-publish kernel payload for the ROM jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: fpk-kernel-payload
+          path: \${{ runner.temp }}/fpk-kernel/**
+          if-no-files-found: error
+          retention-days: 7
+
+  preflight:
+    name: Validate the kernel/device-tree integration before Android sync
+    needs: kernel
+    runs-on: self-hosted
+    timeout-minutes: 30
+    steps:
+      - name: Checkout ROM Builder
+        uses: actions/checkout@v4
+
+      - name: Download verified FPK kernel payload
+        uses: actions/download-artifact@v4
+        with:
+          name: fpk-kernel-payload
+          path: \${{ runner.temp }}/fpk-kernel
+
+      - name: Check local runner prerequisites
         shell: bash
         run: |
           set -euo pipefail
           echo "CPU threads: $(nproc)"
           free -h
           df -h "$RUNNER_TEMP"
-          python3 --version
-          git --version
+          command -v git
+          command -v python3
+          command -v modinfo
+          command -v ccache
           if [[ "$(nproc)" -lt 8 ]]; then
-            echo "::error::The self-hosted runner needs at least 8 CPU threads for this build profile."
+            echo "::error::The local build runner needs at least 8 CPU threads."
             exit 1
           fi
           AVAILABLE_GB="$(df -BG "$RUNNER_TEMP" | awk 'NR==2 {gsub(/G/,"",$4); print $4}')"
           if [[ "$AVAILABLE_GB" -lt 250 ]]; then
-            echo "::error::At least 250 GB free space is required before syncing Android source."
+            echo "::error::At least 250 GB free disk space is required."
+            exit 1
+          fi
+          AVAILABLE_RAM_GB="$(awk '/MemAvailable:/ {printf "%d", $2/1024/1024}' /proc/meminfo)"
+          if [[ "$AVAILABLE_RAM_GB" -lt 24 ]]; then
+            echo "::error::At least 24 GB available RAM is required for this first build profile."
             exit 1
           fi
 
-      - name: Validate builder configuration
-        run: python3 scripts/validate-config.py
-
-      - name: Fetch device tree for a lightweight preflight
+      - name: Fetch the A35X device tree
         shell: bash
         run: |
           set -euo pipefail
           git clone --depth=1 https://github.com/christiandroid20/android_device_samsung_a35x_roms.git "$RUNNER_TEMP/a35x-device-tree"
 
-      - name: Validate kernel, DTB/DTBO and security baseline
+      - name: Integrate FPK kernel and vendor_dlkm modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/integrate-fpk-kernel.py "$RUNNER_TEMP/fpk-kernel" "$RUNNER_TEMP/a35x-device-tree"
+
+      - name: Run A35X preflight
         shell: bash
         run: |
           set -euo pipefail
@@ -95,17 +164,43 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: a35x-preflight-report
-          path: ${{ runner.temp }}/a35x-preflight-report.txt
+          path: \${{ runner.temp }}/a35x-preflight-report.txt
           if-no-files-found: ignore
           retention-days: 14
 
   build:
     name: Build LineageOS 22.2 — A35X
-    needs: preflight
+    needs: [kernel, preflight]
     runs-on: self-hosted
+    timeout-minutes: 360
     steps:
-      - name: Checkout builder
+      - name: Checkout ROM Builder
         uses: actions/checkout@v4
+
+      - name: Download verified FPK kernel payload
+        uses: actions/download-artifact@v4
+        with:
+          name: fpk-kernel-payload
+          path: \${{ runner.temp }}/fpk-kernel
+
+      - name: Check local build capacity
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "CPU threads: $(nproc)"
+          free -h
+          df -h "$RUNNER_TEMP"
+          command -v modinfo
+          command -v ccache
+          if [[ "$(nproc)" -lt 8 ]]; then
+            echo "::error::The local build runner needs at least 8 CPU threads."
+            exit 1
+          fi
+          AVAILABLE_GB="$(df -BG "$RUNNER_TEMP" | awk 'NR==2 {gsub(/G/,"",$4); print $4}')"
+          if [[ "$AVAILABLE_GB" -lt 250 ]]; then
+            echo "::error::At least 250 GB free disk space is required."
+            exit 1
+          fi
 
       - name: Install repo tool
         shell: bash
@@ -140,7 +235,7 @@ jobs:
           cd "$RUNNER_TEMP/los-a35x"
           repo sync -c --no-clone-bundle --no-tags -j"$(nproc)"
 
-      - name: Enforce the requested security patch baseline
+      - name: Enforce the selected vendor security patch baseline
         shell: bash
         run: |
           set -euo pipefail
@@ -149,9 +244,15 @@ jobs:
           grep -q '^VENDOR_SECURITY_PATCH := 2024-09-01$\|^VENDOR_SECURITY_PATCH := 2025-04-01$' "$FILE"
           sed -i 's/^VENDOR_SECURITY_PATCH := .*/VENDOR_SECURITY_PATCH := 2025-04-01/' "$FILE"
           grep -q '^VENDOR_SECURITY_PATCH := 2025-04-01$' "$FILE"
-          echo "Preserved requested test baseline: VENDOR_SECURITY_PATCH=2025-04-01"
 
-      - name: Build vanilla EXT4 ROM with stock kernel
+      - name: Integrate FPK kernel and vendor_dlkm modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/integrate-fpk-kernel.py "$RUNNER_TEMP/fpk-kernel" "$RUNNER_TEMP/los-a35x/device/samsung/a35x"
+          bash scripts/preflight-a35x-test.sh "$RUNNER_TEMP/los-a35x/device/samsung/a35x" "$RUNNER_TEMP/a35x-build-preflight.txt"
+
+      - name: Build vanilla EXT4 ROM with FPK v1 Stock kernel
         shell: bash
         run: |
           set -euo pipefail
@@ -159,7 +260,7 @@ jobs:
           export USE_CCACHE=1
           export CCACHE_DIR="$HOME/.ccache"
           mkdir -p "$CCACHE_DIR"
-          ccache -M 40G || true
+          ccache -M 40G
           source build/envsetup.sh
           lunch lineage_a35x-userdebug
           mka bacon -j"$(nproc)"
@@ -167,32 +268,47 @@ jobs:
       - name: Generate checksums and build manifest
         if: success()
         shell: bash
+        env:
+          KERNEL_RUN_ID: \${{ needs.kernel.outputs.run_id }}
+          KERNEL_ARTIFACT: \${{ needs.kernel.outputs.artifact_name }}
         run: |
           set -euo pipefail
           OUT="$RUNNER_TEMP/los-a35x/out/target/product/a35x"
+          [[ -d "$OUT" ]] || { echo "::error::Android build output directory is missing."; exit 1; }
+          compgen -G "$OUT/*.zip" >/dev/null || { echo "::error::No flashable ROM ZIP was produced."; exit 1; }
           cd "$OUT"
           find . -maxdepth 1 -type f \( -name '*.zip' -o -name '*.img' \) -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
-          cat > BUILD-MANIFEST.txt <<'EOF'
-          Device: Samsung Galaxy A35 SM-A356E (a35x)
+          cat > BUILD-MANIFEST.txt <<EOF
+          Device: Samsung Galaxy A35 5G SM-A356E (a35x)
           Firmware baseline: A356EXXU4BYDC
           Vendor security patch: 2025-04-01
           Android: 15
-          LineageOS branch: lineage-22.2
+          ROM: LineageOS 22.2 (lineage-22.2)
           GApps: vanilla (none)
           Filesystem: EXT4
-          Kernel: stock firmware prebuilt
+          Kernel: FPK v1 Stock, source-built, KernelSU disabled
+          Kernel repository: christiandroid20/kernel-FPK-Galaxy-a356e-a35x-
+          Kernel commit: 1bd2a48dc18db348a25065022a6309fb29b33f4f
+          Kernel workflow run: $KERNEL_RUN_ID
+          Kernel artifact: $KERNEL_ARTIFACT
+          Kernel release: $(cat "$RUNNER_TEMP/fpk-kernel/kernel.release")
+          Kernel modules: $(find "$RUNNER_TEMP/fpk-kernel/modules" -type f -name '*.ko' | wc -l)
+          DTBO image: retained from the A35X device-tree firmware baseline
+          Recovery: not built by this first profile
+          Build status: compiled; device boot and hardware validation still required
           EOF
 
       - name: Upload ROM and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: a35x-android15-vanilla-ext4-stock
+          name: a35x-lineage-22.2-android15-fpk-stock
           path: |
-            ${{ runner.temp }}/los-a35x/out/target/product/a35x/*.zip
-            ${{ runner.temp }}/los-a35x/out/target/product/a35x/*.img
-            ${{ runner.temp }}/los-a35x/out/target/product/a35x/SHA256SUMS.txt
-            ${{ runner.temp }}/los-a35x/out/target/product/a35x/BUILD-MANIFEST.txt
-            ${{ runner.temp }}/los-a35x/out/target/product/a35x/*.log
+            \${{ runner.temp }}/los-a35x/out/target/product/a35x/*.zip
+            \${{ runner.temp }}/los-a35x/out/target/product/a35x/*.img
+            \${{ runner.temp }}/los-a35x/out/target/product/a35x/SHA256SUMS.txt
+            \${{ runner.temp }}/los-a35x/out/target/product/a35x/BUILD-MANIFEST.txt
+            \${{ runner.temp }}/los-a35x/out/target/product/a35x/*.log
+            \${{ runner.temp }}/a35x-build-preflight.txt
           if-no-files-found: warn
           retention-days: 14

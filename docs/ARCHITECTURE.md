@@ -3,23 +3,23 @@
 ## Adopted build profile
 
 - Device: Samsung Galaxy A35 5G, SM-A356E (a35x).
+- Target firmware baseline: A356EXXU4BYDC. The current vendor tree reports Android 13 / SDK 33 and a different firmware fingerprint; compatibility must be validated before claiming a bootable Android 15 ROM.
 - Biometric strategy: BOTH, implemented as two separately testable paths:
   1. Stock vendor biometric HAL + original TEE/KeyMint chain preserved.
   2. Experimental AOSP compatibility path, isolated from the stock path.
 - Google services: GApps selectable, never mandatory. AOSP/vanilla remains a supported output.
 - Galaxy Experience: selective modules, all disabled by default until individually validated.
-- Kernel: BOTH stock firmware kernel and source-built kernel.
+- Kernel: source-built FPK v1 Stock for the first Android 15 profile; stock-kernel mode remains a separate future profile.
 - Filesystem: EXT4 baseline; EROFS only after device-tree, partition and OTA/package validation.
 
 ## Layered architecture
 
     ROM Builder / Build Orchestrator
-      ├── Android source manifest (15 / 16; 17 gated until source branch exists)
+      ├── Android source manifest (Android 15 / LineageOS 22.2 enabled; 16/17 gated)
       ├── Firmware catalog + binary compatibility validator
       ├── Device tree + vendor blobs
       ├── Kernel provider
-      │     ├── stock: matching firmware kernel, DTB/DTBO and modules
-      │     └── source: pinned repository, revision, defconfig and toolchain
+      │     └── source: pinned FPK kernel workflow, verified Image/DTB, module inventory and vendor_dlkm integration
       ├── Filesystem provider (EXT4 / EROFS)
       ├── GApps provider (none / supported package)
       ├── Hardware compatibility
@@ -55,24 +55,23 @@ Workflow inputs should be translated into a generated build config, validated be
 
 ### Android source versions
 
-Current known workflow mapping:
-- Android 15 -> LineageOS lineage-22.2
-- Android 16 -> LineageOS lineage-23.2
+Current enabled workflow mapping:
+- Android 15 -> LineageOS lineage-22.2 (first compile profile).
 
-Android 17 remains experimental/disabled until a real supported manifest branch and compatible device/vendor trees are verified. GitHub Actions workflow_dispatch choice lists are static; a discovery script can validate/update the catalog, but cannot populate a dropdown dynamically during the same run.
+Android 16 and 17 remain gated until their exact source manifest branches, device/vendor trees and matching kernel sources are verified. GitHub Actions workflow_dispatch choice lists are static; a discovery script can validate/update the catalog, but cannot populate a dropdown dynamically during the same run.
 
 ### GApps
 
 - none: produce a clean vanilla build.
-- gapps: use a package explicitly compatible with the selected Android release, architecture and ROM install method.
+- gapps: disabled in the first profile until a supported integration method is implemented and validated for the selected ROM branch.
 - Verify release metadata, checksum/signature where published, archive layout and install scripts.
-- Do not inject an arbitrary flashable ZIP by copying its system/ folder into target-files. Use a supported integration method for the selected ROM branch or produce a separately flashable GApps package.
+- Do not inject an arbitrary flashable ZIP by copying its system/ folder into target-files.
 
 ### Kernel
 
-- stock: use kernel, DTB/DTBO and modules matching the selected firmware binary. Verify ABI and boot image layout.
-- source: require repository URL, immutable revision, defconfig, toolchain and module build outputs. Validate kernel release, symbols/ABI, DTBs, modules and boot image packaging.
-- both: expose both build variants as separate jobs/artifacts; never mix stock and source kernel components in one image.
+- source: dispatch the pinned FPK kernel workflow, validate its immutable commit and SHA-256 manifest, then verify ARM64 Image, DTB, modules.order, modules.load and every module's vermagic before integrating modules into vendor_dlkm.
+- stock: keep as a separate future profile; never mix stock and source-built kernel components.
+- The kernel artifact is not a boot.img or flashable installer. The existing device-tree dtbo.img is retained; its firmware provenance must be confirmed before flashing. Do not fabricate a DTBO image by concatenating individual overlays.
 
 ### Biometrics
 

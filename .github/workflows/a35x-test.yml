@@ -60,7 +60,7 @@ concurrency:
 jobs:
   kernel:
     name: Build FPK kernel and collect its artifact
-    runs-on: ubuntu-22.04
+    runs-on: [self-hosted, linux, x64, a35x-build]
     timeout-minutes: 360
     outputs:
       run_id: ${{ steps.dispatch.outputs.run_id }}

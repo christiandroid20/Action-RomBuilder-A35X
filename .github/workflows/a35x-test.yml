@@ -299,7 +299,7 @@ jobs:
           Vendor SDK: $(grep '^ro.vendor.build.version.sdk=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
           Vendor VNDK: $(grep '^ro.vndk.version=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
           Vendor fingerprint: $(grep '^ro.vendor.build.fingerprint=' "$RUNNER_TEMP/los-a35x/vendor/samsung/a35x/proprietary/vendor/build.prop" | cut -d= -f2-)
-          Vendor compatibility: build-only baseline; device boot and interface compatibility unverified
+          Vendor compatibility: legacy Android 13 vendor baseline; system/vendor interface and device boot unverified
           Android: 15
           ROM: LineageOS 22.2 (lineage-22.2)
           GApps: vanilla (none)
@@ -311,7 +311,7 @@ jobs:
           Kernel artifact: $KERNEL_ARTIFACT
           Kernel release: $(cat "$RUNNER_TEMP/fpk-kernel/kernel.release")
           Kernel modules: $(find "$RUNNER_TEMP/fpk-kernel/modules" -type f -name '*.ko' | wc -l)
-          DTBO image: retained from the A35X device-tree firmware baseline
+          DTBO image: retained from current device tree; firmware provenance not yet verified
           Recovery: not built by this first profile
           Build status: compiled; device boot and hardware validation still required
           EOF

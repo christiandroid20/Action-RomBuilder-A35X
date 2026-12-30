@@ -174,6 +174,15 @@ def main() -> None:
     if not ref:
         fail("Falta kernel.source.workflow_ref en la configuración.")
 
+    ref_path = urllib.parse.quote(ref, safe="/")
+    branch_info = api_json(f"/repos/{repo}/git/ref/heads/{ref_path}")
+    actual_sha = branch_info.get("object", {}).get("sha", "")
+    if actual_sha.lower() != expected_sha.lower():
+        fail(
+            f"El kernel workflow_ref apunta a {actual_sha}, pero el perfil está fijado a "
+            f"{expected_sha}. Actualiza el pin tras revisar el cambio."
+        )
+
     started = datetime.now(timezone.utc)
     dispatch_path = f"/repos/{repo}/actions/workflows/{urllib.parse.quote(workflow_name)}/dispatches"
     api_request("POST", dispatch_path, {
